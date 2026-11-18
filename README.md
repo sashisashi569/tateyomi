@@ -9,35 +9,8 @@ WebView や既存の EPUB ビューアを使わず、Compose Canvas 上に日本
 |---|---|
 | ![本棚](docs/screenshots/library.png) | ![縦書き](docs/screenshots/reader-vertical.png) |
 
-| 横書き（24字・行間1.7） | 縦書き（夜・明朝） |
-|---|---|
-| ![横書き](docs/screenshots/reader-horizontal.png) | ![夜](docs/screenshots/reader-dark.png) |
-
-| 目次（節アンカー対応） | リーダーの表示設定 |
-|---|---|
-| ![目次](docs/screenshots/toc.png) | ![リーダーの表示設定](docs/screenshots/settings.png) |
-
-| 見開き（縦書き・横向き） | 見開き（横書き） |
-|---|---|
-| ![縦書きの見開き](docs/screenshots/spread-vertical.png) | ![横書きの見開き](docs/screenshots/spread-horizontal.png) |
-
-| 設定 | 設定画面の表示設定 |
-|---|---|
-| ![設定](docs/screenshots/settings-home.png) | ![表示設定](docs/screenshots/display-settings.png) |
-
-| アプリの外観（システム／ライト） | アプリの外観（ダーク・AMOLED） |
-|---|---|
-| ![アプリの外観](docs/screenshots/appearance-light.png) | ![AMOLED](docs/screenshots/appearance-dark-amoled.png) |
-
-| 表示設定（紙面・プリセット） | フォントの選択 |
-|---|---|
-| ![紙面とプリセット](docs/screenshots/display-settings-presets.png) | ![フォントの選択](docs/screenshots/font-picker.png) |
-
-| フォントマネージャー | アプリ情報 |
-|---|---|
-| ![フォントマネージャー](docs/screenshots/font-manager.png) | ![アプリ情報](docs/screenshots/app-info.png) |
-
-![読書統計](docs/screenshots/stats.png)
+横書き・夜・見開き・設定・読書統計などの画面は
+[ギャラリー](docs/SCREENSHOTS.md) にまとめています。
 
 ## 主な機能
 
@@ -65,6 +38,10 @@ WebView や既存の EPUB ビューアを使わず、Compose Canvas 上に日本
   - 省略記号 `……`・ダッシュ・長音・波ダッシュは、フォントが `vert` 代替字形を持つ場合はそれを優先し、持たない場合のみ90度回転
   - ページ単位の送り（タップ／スワイプ）、ページスライダー
   - ヘッダーは常時表示。下部バーは4秒で自動的に隠れ、本文中央のタップで表示／非表示
+- **リーダーの下部バー**
+  - 目次・表示設定・ページスライダーに加え、並び替え順どおりの次／前の本を開くボタン
+  - 縦書きのときは進捗バーの進行方向とレイアウトを送り方向（右から左）に反転
+  - 最終ページでは「読了」を表示
 - **見開き表示**
   - 自動（横向きのとき見開き） / 単ページ / 見開き の3モード
   - 縦書きは右ページから左ページへ、横書きは左ページから右ページへ
@@ -78,11 +55,11 @@ WebView や既存の EPUB ビューアを使わず、Compose Canvas 上に日本
 - **ライブラリ**
   - 表紙付きグリッド、続きから読むカード
   - フォルダ、タグ、書名・著者・タグの検索、タグ絞り込み
-  - 並び替え：更新が新しい順、追加日、書名、著者（昇順・降順）。選んだ順は次回起動時も保持
+  - 並び替え：更新・追加日・書名・著者（昇順・降順）とランダム。「読了の本を最後に」も切替可
+  - 並び替えはフォルダごとに保存。「すべて」で選んだ順は保存していないフォルダの既定になります
   - 複数選択：まとめて移動、タグ編集、削除
-  - フォルダを開いた状態で追加すると、そのフォルダに直接取り込む
-  - 「続きから読む」はフォルダごとに最後に読んだ本を表示
-  - 他のアプリの共有メニューから本を取り込み（複数ファイル可）
+  - 本を追加するときは追加先のフォルダを確認（フォルダなし・既存・新規作成。開いているフォルダを初期選択）
+  - ファイルアプリの共有メニューと「このアプリで開く」から取り込み（複数ファイル可）
   - ZIP / RAR / 7z 内の本を一括追加
   - 一括追加時にフォルダ名を確認（毎回・常に・作成しない）
   - 同じ本を追加するときは置き換え／キャンセルを選択
@@ -126,178 +103,33 @@ WebView や既存の EPUB ビューアを使わず、Compose Canvas 上に日本
 | 左右スワイプ | ページ送り（縦書きは右スワイプで次） |
 | ヘッダー | 常時表示（表示切替なし） |
 | 本文の中央 | 下部バーの表示／非表示を切り替え |
-| 下部バー | 目次、表示設定、ページスライダー。操作がなければ4秒で自動的に隠れます |
+| 下部バー | 目次、表示設定、ページスライダー、次／前の本。縦書きのときは右から左へ反転。操作がなければ4秒で自動的に隠れます |
 | 表示設定 | リーダーのシートは閉じたときに適用／設定画面は変更を即時保存 |
 | 本棚右上の歯車 | 設定（表示設定 / フォントマネージャー / アプリ情報） |
-| 他のアプリの共有メニュー | 「縦読み」を選ぶと本棚へ取り込む |
+| 共有メニュー／「このアプリで開く」 | 本棚へ取り込み、追加先のフォルダを確認 |
 | 本棚の検索欄 | 書名・著者・タグで絞り込む |
 | フォルダ・タグのチップ | 選択して絞り込む。タグは複数選択可 |
-| 並び替え | 更新・追加日・書名・著者で並べ替える。選択は保存される |
+| 並び替え | 更新・追加日・書名・著者・ランダム。「読了の本を最後に」も切替。順はフォルダごとに保存 |
 | 設定 > 取り込み | 一括展開と、アーカイブ名フォルダの確認方法を切り替える |
 | 選択 | 複数選択モードに入る。本をタップして選択 |
 | 選択中の下部バー | まとめて移動・タグ編集・削除 |
 | 本棚の本 | タップで開く／長押しでメニュー（選択・移動・書き出し・編集・進捗リセット・削除） |
 
-## 開発環境
+## 開発
 
-Nix flake の devshell に JDK 17、Gradle、Android SDK 35、build-tools 35 を
+Nix flake の devshell に JDK 17、Gradle、Android SDK 35、エミュレータを
 含めています。`local.properties` は不要です。
 
 ```bash
 nix develop
-
-gradle assembleDebug        # app/build/outputs/apk/debug/app-debug.apk
-gradle testDebugUnitTest    # JVM ユニットテスト
-gradle lintDebug
-gradle assembleRelease      # 署名なし release APK（R8 有効）
-```
-
-`direnv` を使う場合は `.envrc` の `use flake` を許可してください。
-
-バージョンは `gradle.properties` の `tateyomi.versionName` で管理します。
-最初の公式リリースは `1.0.0`、それまでは `0.0.x` の開発版とします。
-詳しくは [VERSIONING.md](VERSIONING.md) を参照してください。更新は
-`./scripts/bump-version.sh pre|release|fix|feature|major` で行えます。
-
-### 実機・エミュレータへのインストール
-
-```bash
-adb install -r app/build/outputs/apk/debug/app-debug.apk
-```
-
-ビルド済みの R8 リリース APK はローカルの `dist/tateyomi-0.0.17-debugsigned.apk`
-に生成しています（ローカルの debug keystore で署名したテスト用。ストア配布用
-ではありません）。APK などのビルド成果物は Git 管理外です。
-この APK に本は同梱されていません。本棚の「本を追加」から取り込んでください。
-
-## アーキテクチャ
-
-```
-app/src/main/java/app/tateyomi/
-├── data/
-│   ├── EpubParser.kt       EPUB 2/3 のテキスト・ルビ・画像・目次抽出
-│   ├── XhtmlParser.kt      XHTML / HTML と HTML入りZIPの抽出
-│   ├── ComicArchiveParser.kt  CBZ / CBR / ZIP / RAR の画像ページ抽出
-│   ├── KindleParser.kt     MOBI / PRC / AZW / AZW3（PalmDOC・HUFF-CDIC・KF8）
-│   ├── ArchiveExtractor.kt ZIP / RAR / 7z の一括展開
-│   ├── AppRepository.kt    取り込み、JSON 永続化、フォルダ・タグ・進捗・設定・統計
-│   ├── CoverGenerator.kt   表紙の正規化とプレースホルダー生成
-│   ├── Fonts.kt            フォント定義（端末フォント・追加フォント・有効ID）
-│   ├── FontMetadata.kt     OpenType/TrueType の name テーブルから書体名を取得
-│   ├── Model.kt            書籍・フォルダ・章・ブロック・目次・進捗
-│   ├── Settings.kt         組式設定とプリセット
-│   └── Stats.kt            読書統計
-├── reader/
-│   ├── ReaderLayout.kt     字数×行数のグリッド組版、禁則処理、ページ割付
-│   ├── Spread.kt           見開きのページペアとページャー項目数の計算
-│   ├── ReaderFonts.kt      フォントIDから端末ファミリ／フォントファイルを解決
-│   ├── ReaderTypefaces.kt  端末フォント・追加フォントの Typeface キャッシュ
-│   └── ...
-├── ui/
-│   ├── MainViewModel.kt    画面状態、読書セッション、本棚操作、進捗保存、フォント管理
-│   ├── AppRoot.kt          画面遷移、Snackbar、ライフサイクル
-│   ├── library/            本棚
-│   ├── reader/             Pager、Canvas 描画、目次・設定シート
-│   ├── settings/           設定、表示設定、フォントマネージャー、アプリ情報
-│   ├── stats/              読書統計
-│   └── theme/              Material 3 テーマ、ライト／ダーク／AMOLED、紙面パレット
-└── util/                  時間・文字数・連続読書日数の整形
-```
-
-- **組版エンジン**は Android API に依存しない純 Kotlin です。1文字=1セルを
-  基本に、ASCII はまとめて回転描画し、ルビは基底文字に追従させます。
-  禁則（行頭の句読点・閉じ括弧、行末の開き括弧、欧文単語の空白折り返し）を
-  簡易実装しています。
-- **行間**は `fontSize × lineSpacing` を行ピッチとして厳密に適用します。
-  文字サイズは「字数（インライン方向）」「行数 × 行間（ブロック方向）」の
-  両方が端末の表示領域に収まるよう自動縮小され、テキストブロックは
-  ページ内で中央寄せになります。行数は指定どおりに保たれます。
-- **進捗**は `chapterIndex` と `chapterFraction` で保存するため、字数・行数・
-  組方向を変えても同じ章内位置へ戻れます。
-- **目次**は EPUB の fragment（`#id`）をブロックへ対応付け、章頭ではなく
-  実際の見出し位置へジャンプします。Gutenberg の目次に混ざるルビ読みを
-  見出し本文で補正します。
-- **設定**はシートを閉じたときに適用します。スライダー操作中にページ割付が
-  再計算されてシートが揺れるのを避けるためです。
-- **表示設定の編集UI**は `ui/components/ReaderSettingsContent.kt` に集約し、
-  リーダーの「表示」シートと設定画面の「表示設定」で共有しています。設定画面
-  では変更を即時保存し、リーダーのシートでは閉じたときにまとめて適用します。
-
-### 保存先
-
-アプリ専用領域 `filesDir/tateyomi/` 以下です。
-
-```
-library.json                  本棚インデックス（フォルダ・タグ・形式を含む）
-settings.json                 組式設定・プリセット・フォント一覧
-stats.json                    読書統計
-fonts/<uuid>.<ttf|otf|ttc>    追加したフォント
-books/<uuid>/source.<ext>     取り込んだ原本（epub / xhtml / cbz / cbr / mobi / azw3 など）
-books/<uuid>/content.json     抽出済み本文（章・ブロック・ルビ・アンカー）
-books/<uuid>/cover.jpg        正規化した表紙
-books/<uuid>/images/<hash>    本文画像
-```
-
-開発版（0.0.x）の間は後方互換を持ちません。`settings.json` の項目名や形式を
-変えた場合、旧設定は読み込まずに既定値から始まります。
-
-本は取り込み時にアプリ領域へコピーします。元ファイルを移動・削除しても
-読めます。本を削除すると上記ディレクトリと統計からも削除します。長押しメニューの
-「書き出す」は取り込んだ原本をそのまま書き出します。
-追加フォントもアプリ領域へコピーするため、元ファイルを削除しても使用できます。
-フォントファイルが見つからない場合は一覧から除外し、使用中なら明朝へ戻します。
-
-## テスト
-
-### JVM ユニットテスト
-
-```bash
+gradle assembleDebug
 gradle testDebugUnitTest
 ```
 
-- `ReaderLayoutTest`：字数・行数・禁則・ルビ分割・ページ/進捗の往復
-- `ReaderMetricsTest`：行数・行間を保った自動縮小、行ピッチ、余白の比例スケーリング
-- `VerticalGlyphsTest`：省略記号・ダッシュ類の縦組み回転判定
-- `FontsTest`：端末フォントIDの解決、追加フォントの解決・フォールバック
-- `FontMetadataTest`：フォントでないファイルの書体名解析
-- `AppearanceTest`：カラーテーマ／AMOLED の既定値・保存形式
-- `SpreadTest`：自動／単ページ／見開きの判定、ページペアと端数ページ
-- `BackupTest`：プリセットの同名マージ、読書進捗の照合・新しい方の採用、統計の単調マージ、JSON往復
-- `SettingsTest`：余白範囲・ルビサイズ係数・表紙スキップ既定値の正規化
-- `EpubParserTest`：合成 EPUB（ルビ、画像、SVG挿絵、外字インライン画像、名前空間付き OPF、固定レイアウト画像 spine）
-- `XhtmlParserTest`：青空文庫風XHTMLのメタデータ・ルビ、画像入りZIP
-- `ComicArchiveParserTest`：CBZのページ順・ComicInfo・表紙、数字を含む自然順
-- `KindleParserTest`：合成MOBI7の本文・メタデータ・画像、合成KF8の本文再構成
-- `LibraryModelTest`：フォルダ・タグ・JSON往復、同一書籍判定、並び替え
-- `ArchiveExtractorTest`：ZIP / 7z の一括展開、画像アーカイブ判定、ZIP Slip 拒否
-- `FormattingTest`：時間・文字数・連続読書日数
-- `EpubCollectionTest` / `KindleCollectionTest` / `ComicCollectionTest`：手元のコーパスを一括パース（環境変数があるときだけ実行）
-- `LargeImportTest`：画像を多く含む大きな EPUB をディスクへ逐次展開する回帰テスト
-
-```bash
-TATEYOMI_EPUB_DIR=~/epub-collection gradle testDebugUnitTest --tests '*EpubCollectionTest*'
-TATEYOMI_KINDLE_DIR=~/kindle-samples gradle testDebugUnitTest --tests '*KindleCollectionTest*'
-TATEYOMI_COMIC_DIR=~/comic-samples gradle testDebugUnitTest --tests '*ComicCollectionTest*'
-TATEYOMI_LARGE_EPUB=~/large-test.epub gradle testDebugUnitTest --tests '*LargeImportTest*'
-```
-
-Project Gutenberg の日本語 EPUB 2/3、台湾の繁体字 EPUB、固定レイアウト画像
-EPUB など、作業時点のコーパス 29 冊でパースを確認済みです（現在の手元
-コーパスは 10 冊で、こちらも 10/10 パース成功。コーパスはリポジトリに含みません）。
-
-### 計測用シード（任意）
-
-エミュレータで UI を確認するための instrumentation テストがあります。
-`app/src/androidTest/assets` のパブリックドメイン EPUB を本棚へ取り込みます。
-
-```bash
-gradle connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=app.tateyomi.SeedLibraryTest
-```
-
-`connectedDebugAndroidTest` は終了後にアプリをアンインストールする場合が
-あります。その場合は上記 APK を手動インストールし、`adb shell am instrument`
-で `SeedLibraryTest` を実行するとデータが残ります。詳細は
-`app/src/androidTest/assets/NOTICE.txt` を参照してください。
+- ビルド・テスト・計測用シード: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)
+- モジュール構成とデータの保存先: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- バージョン規則: [VERSIONING.md](VERSIONING.md)
+- リポジトリで作業するための手順: [AGENTS.md](AGENTS.md)
 
 ## 対応形式と制限
 

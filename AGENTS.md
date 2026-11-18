@@ -45,7 +45,8 @@ nix develop -c adb install -r app/build/outputs/apk/debug/app-debug.apk
 - EPUB コーパスはリポジトリに含めない。
   `TATEYOMI_EPUB_DIR=~/epub-collection nix develop -c gradle testDebugUnitTest --tests '*EpubCollectionTest*'`
 - instrumentation のシードは `connectedDebugAndroidTest` 実行後にアプリを
-  アンインストールすることがある。詳細は README の「計測用シード」を参照。
+  アンインストールすることがある。詳細は `docs/DEVELOPMENT.md` の
+  「計測用シード」を参照。
 
 ## 構成と境界
 
