@@ -3,6 +3,7 @@ package app.tateyomi
 import app.tateyomi.data.ArchiveExtractor
 import app.tateyomi.data.ContainerFormat
 import app.tateyomi.data.EpubException
+import app.tateyomi.data.ensureDiskSpace
 import java.io.File
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
@@ -94,6 +95,18 @@ class ArchiveExtractorTest {
             ArchiveExtractor.extract(zip, ContainerFormat.ZIP, destination)
         } catch (_: EpubException) {
             threw = true
+        }
+        assertTrue(threw)
+    }
+
+    @Test
+    fun diskSpaceGuardRejectsWritesThatCannotFit() {
+        var threw = false
+        try {
+            ensureDiskSpace(temporaryFolder.root, Long.MAX_VALUE / 2)
+        } catch (e: EpubException) {
+            threw = true
+            assertEquals("端末の空き容量が足りません", e.message)
         }
         assertTrue(threw)
     }

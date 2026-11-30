@@ -4,12 +4,14 @@ import be.stef.rar.Unrar5j
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.InputStream
+import java.io.OutputStream
 import java.util.zip.ZipFile
 import org.jsoup.Jsoup
 import org.jsoup.parser.Parser
 
 private const val MAX_PAGE_BYTES = 128L * 1024 * 1024
-private const val MAX_TOTAL_PAGE_BYTES = 1024L * 1024 * 1024
+private const val SNIFF_BYTES = 32
+private const val COVER_PAGE_BYTES = 8L * 1024 * 1024
 
 /**
  * Image-only archives (CBZ / CBR / zip / rar). Every image becomes one
@@ -42,26 +44,38 @@ object ComicArchiveParser {
             val comicInfo = comicInfoEntry
                 ?.let { entry -> zip.getInputStream(entry).use { readLimited(it, 2 * 1024 * 1024) } }
             val metadata = metadata(comicInfo, title)
-            var total = 0L
+            // Pages stream straight to disk, so memory use is one copy buffer
+            // no matter how large the archive is. The size limit is the
+            // device's free space instead of a fixed byte budget.
+            ensureDiskSpace(outputDir, entries.sumOf { declaredSize(it.size) })
             var coverBytes: ByteArray? = null
             val imageFiles = LinkedHashMap<String, File>()
             val blocks = ArrayList<Block>(entries.size)
             entries.forEachIndexed { index, entry ->
-                val bytes = zip.getInputStream(entry).use { input ->
-                    readLimited(input, MAX_PAGE_BYTES)
-                } ?: return@forEachIndexed
-                total += bytes.size
-                if (total > MAX_TOTAL_PAGE_BYTES) {
-                    throw EpubException("画像の合計サイズが大きすぎます")
+                ensureDiskSpace(outputDir)
+                zip.getInputStream(entry).use { input ->
+                    val prefix = ByteArray(SNIFF_BYTES)
+                    val head = input.read(prefix)
+                    if (head <= 0) return@forEachIndexed
+                    val extension = imageExtension(entry.name, prefix.copyOf(head))
+                        ?: return@forEachIndexed
+                    val name = pageName(index, extension)
+                    val target = File(outputDir, name)
+                    target.parentFile?.mkdirs()
+                    val complete = target.outputStream().buffered().use { output ->
+                        output.write(prefix, 0, head)
+                        copyUpTo(input, output, MAX_PAGE_BYTES - head) >= 0
+                    }
+                    if (!complete) {
+                        target.delete()
+                        return@forEachIndexed
+                    }
+                    imageFiles[name] = target
+                    if (index == 0 && target.length() <= COVER_PAGE_BYTES) {
+                        coverBytes = target.readBytes()
+                    }
+                    blocks += ImageBlock(name, alt = entry.name.substringAfterLast('/'))
                 }
-                val extension = imageExtension(entry.name, bytes) ?: return@forEachIndexed
-                val name = pageName(index, extension)
-                val target = File(outputDir, name)
-                target.parentFile?.mkdirs()
-                target.writeBytes(bytes)
-                imageFiles[name] = target
-                if (index == 0 && bytes.size <= 8 * 1024 * 1024) coverBytes = bytes
-                blocks += ImageBlock(name, alt = entry.name.substringAfterLast('/'))
             }
             return buildResult(title, metadata, blocks, imageFiles, coverBytes, format)
         }
@@ -125,17 +139,14 @@ object ComicArchiveParser {
                 },
             )
         }
-        var total = 0L
         var coverBytes: ByteArray? = null
         val imageFiles = LinkedHashMap<String, File>()
         val blocks = ArrayList<Block>(pages.size)
+        ensureDiskSpace(outputDir, pages.sumOf { it.length() })
         pages.forEachIndexed { index, page ->
             if (page.length() > MAX_PAGE_BYTES) return@forEachIndexed
-            total += page.length()
-            if (total > MAX_TOTAL_PAGE_BYTES) {
-                throw EpubException("画像の合計サイズが大きすぎます")
-            }
-            val prefix = readPrefix(page, 32)
+            ensureDiskSpace(outputDir)
+            val prefix = readPrefix(page, SNIFF_BYTES)
             val extension = imageExtension(page.name, prefix)
                 ?: page.extension.lowercase().takeIf { it in IMAGE_EXTENSIONS }
                 ?: return@forEachIndexed
@@ -144,7 +155,7 @@ object ComicArchiveParser {
             target.parentFile?.mkdirs()
             page.copyTo(target, overwrite = true)
             imageFiles[name] = target
-            if (index == 0 && page.length() <= 8 * 1024 * 1024) {
+            if (index == 0 && page.length() <= COVER_PAGE_BYTES) {
                 coverBytes = page.readBytes()
             }
             blocks += ImageBlock(name, alt = page.name)
@@ -243,6 +254,20 @@ object ComicArchiveParser {
             output.write(buffer, 0, read)
         }
         return output.toByteArray()
+    }
+
+    /** Copies up to [limit] bytes. Returns -1 when the input is larger. */
+    private fun copyUpTo(input: InputStream, output: OutputStream, limit: Long): Long {
+        val buffer = ByteArray(64 * 1024)
+        var total = 0L
+        while (true) {
+            val read = input.read(buffer)
+            if (read < 0) break
+            total += read
+            if (total > limit) return -1
+            output.write(buffer, 0, read)
+        }
+        return total
     }
 
     private fun sniff(bytes: ByteArray): String? = imageExtension("", bytes)

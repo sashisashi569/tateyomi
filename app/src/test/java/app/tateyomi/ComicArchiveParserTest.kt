@@ -73,4 +73,46 @@ class ComicArchiveParserTest {
             names.sortedWith(app.tateyomi.data.naturalOrder()),
         )
     }
+
+    @Test
+    fun skipsPagesOverThePerPageLimit() {
+        val zipFile = temporaryFolder.newFile("big.cbz")
+        ZipOutputStream(zipFile.outputStream().buffered()).use { zip ->
+            zip.putNextEntry(ZipEntry("huge.png"))
+            val chunk = ByteArray(1024 * 1024)
+            repeat(129) { zip.write(chunk) }
+            zip.closeEntry()
+            zip.putNextEntry(ZipEntry("page1.png"))
+            zip.write(pixelPng)
+            zip.closeEntry()
+        }
+
+        val output = temporaryFolder.newFolder("big-images")
+        val parsed = ComicArchiveParser.parseZip(zipFile, output, BookFormat.CBZ)
+
+        val pages = parsed.chapters[0].blocks.filterIsInstance<ImageBlock>()
+        assertEquals(1, pages.size)
+        assertEquals(1, parsed.imageFiles.size)
+        // The abandoned partial write is removed, not left on disk.
+        assertEquals(listOf("page-0002.png"), output.listFiles().orEmpty().map { it.name })
+    }
+
+    @Test
+    fun skipsEmptyPages() {
+        val zipFile = temporaryFolder.newFile("empty.cbz")
+        ZipOutputStream(zipFile.outputStream().buffered()).use { zip ->
+            zip.putNextEntry(ZipEntry("empty.png"))
+            zip.closeEntry()
+            zip.putNextEntry(ZipEntry("page1.png"))
+            zip.write(pixelPng)
+            zip.closeEntry()
+        }
+
+        val output = temporaryFolder.newFolder("empty-images")
+        val parsed = ComicArchiveParser.parseZip(zipFile, output, BookFormat.CBZ)
+
+        val pages = parsed.chapters[0].blocks.filterIsInstance<ImageBlock>()
+        assertEquals(1, pages.size)
+        assertEquals(listOf("page-0002.png"), output.listFiles().orEmpty().map { it.name })
+    }
 }

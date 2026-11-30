@@ -8,13 +8,31 @@ import java.util.zip.ZipFile
 import org.apache.commons.compress.archivers.sevenz.SevenZFile
 
 private const val MAX_ENTRY_BYTES = 1024L * 1024 * 1024
-private const val MAX_TOTAL_BYTES = 4L * 1024 * 1024 * 1024
+
+/** Storage kept free for the system while importing. */
+private const val MIN_FREE_DISK_BYTES = 128L * 1024 * 1024
 
 enum class ContainerFormat {
     ZIP,
     RAR,
     SEVEN_Z,
 }
+
+/**
+ * Aborts before the device runs out of storage. [requiredBytes] is what the
+ * caller is about to write; the reserve keeps the system usable.
+ */
+internal fun ensureDiskSpace(dir: File, requiredBytes: Long = 0L) {
+    var probe: File? = dir
+    while (probe != null && !probe.isDirectory) probe = probe.parentFile
+    val usable = (probe ?: dir).usableSpace
+    if (usable - requiredBytes < MIN_FREE_DISK_BYTES) {
+        throw EpubException("端末の空き容量が足りません")
+    }
+}
+
+/** Archive headers may report unknown sizes; treat those as a lower bound. */
+internal fun declaredSize(size: Long): Long = if (size > 0) size else 0L
 
 /**
  * Extracts zip / rar / 7z containers used for bulk book imports. Single-book
@@ -104,22 +122,21 @@ object ArchiveExtractor {
 
     private fun extractZip(file: File, destination: File) {
         ZipFile(file).use { zip ->
-            var total = 0L
-            zip.entries().asSequence().filterNot { it.isDirectory }.forEach { entry ->
-                if (entry.name.startsWith("__MACOSX/") || entry.name.substringAfterLast('/').startsWith(".")) {
-                    return@forEach
-                }
+            val entries = zip.entries().asSequence()
+                .filterNot { it.isDirectory }
+                .filterNot { it.name.startsWith("__MACOSX/") || it.name.substringAfterLast('/').startsWith(".") }
+                .toList()
+            ensureDiskSpace(destination, entries.sumOf { declaredSize(it.size) })
+            entries.forEach { entry ->
                 val target = safeTarget(destination, entry.name)
                 if (entry.size > MAX_ENTRY_BYTES) return@forEach
                 target.parentFile?.mkdirs()
                 zip.getInputStream(entry).use { input ->
                     target.outputStream().buffered().use { output ->
-                        total += copyLimited(input, output, MAX_ENTRY_BYTES)
+                        copyLimited(input, output, MAX_ENTRY_BYTES)
                     }
                 }
-                if (total > MAX_TOTAL_BYTES) {
-                    throw EpubException("アーカイブの展開サイズが大きすぎます")
-                }
+                ensureDiskSpace(destination)
             }
         }
     }
@@ -131,9 +148,9 @@ object ArchiveExtractor {
             if (result.errorCount > 0 && files.isEmpty()) {
                 throw EpubException("RARを読み込めませんでした（破損または暗号化）")
             }
-            if (files.sumOf { it.length() } > MAX_TOTAL_BYTES) {
-                throw EpubException("アーカイブの展開サイズが大きすぎます")
-            }
+            // The unrar library writes everything before we can inspect it;
+            // stop before importing books from a device that is now full.
+            ensureDiskSpace(destination)
         } catch (e: EpubException) {
             throw e
         } catch (_: Exception) {
@@ -144,26 +161,20 @@ object ArchiveExtractor {
     private fun extractSevenZ(file: File, destination: File) {
         try {
             SevenZFile.builder().setFile(file).get().use { archive ->
-                var total = 0L
-                while (true) {
-                    val entry = archive.nextEntry ?: break
-                    if (entry.isDirectory) continue
-                    if (entry.name.startsWith("__MACOSX/") ||
-                        entry.name.substringAfterLast('/').startsWith(".")
-                    ) {
-                        continue
-                    }
+                val entries = archive.entries
+                    .filterNot { it.isDirectory }
+                    .filterNot { it.name.startsWith("__MACOSX/") || it.name.substringAfterLast('/').startsWith(".") }
+                ensureDiskSpace(destination, entries.sumOf { declaredSize(it.size) })
+                entries.forEach { entry ->
                     val target = safeTarget(destination, entry.name)
-                    if (entry.size > MAX_ENTRY_BYTES) continue
+                    if (entry.size > MAX_ENTRY_BYTES) return@forEach
                     target.parentFile?.mkdirs()
                     archive.getInputStream(entry).use { input ->
                         target.outputStream().buffered().use { output ->
-                            total += copyLimited(input, output, MAX_ENTRY_BYTES)
+                            copyLimited(input, output, MAX_ENTRY_BYTES)
                         }
                     }
-                    if (total > MAX_TOTAL_BYTES) {
-                        throw EpubException("アーカイブの展開サイズが大きすぎます")
-                    }
+                    ensureDiskSpace(destination)
                 }
             }
         } catch (e: EpubException) {
